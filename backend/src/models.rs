@@ -57,6 +57,8 @@ pub struct EventRow {
     pub capacity: i32,
     pub registered_count: i64,
     pub is_registered: bool,
+    /// Working live website for the featured (next/spotlight) event, else None.
+    pub live_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, FromRow)]
