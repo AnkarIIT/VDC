@@ -28,21 +28,55 @@ const INTEREST_KEYWORDS: Record<string, string[]> = {
   'Community & Collaboration': ['community', 'campus', 'mentor', 'peer', 'pairing', 'table', 'meetup', 'collaborat', 'hybrid', 'in-person'],
 };
 
+function istDayKey(date: Date): string {
+  // YYYY-MM-DD in Asia/Kolkata, so "today"/"tomorrow" follow the IST calendar.
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
+/** Whole calendar days (IST) from today until the target date; null if invalid/past. */
+export function getDaysUntil(isoDate: string, now: Date = new Date()): number | null {
+  const target = new Date(isoDate);
+  if (Number.isNaN(target.getTime()) || target.getTime() < now.getTime()) return null;
+  const dayMs = 24 * 60 * 60 * 1000;
+  const from = Date.parse(`${istDayKey(now)}T00:00:00Z`);
+  const to = Date.parse(`${istDayKey(target)}T00:00:00Z`);
+  return Math.round((to - from) / dayMs);
+}
+
 /**
  * Returns a calm relative countdown label comparing the event timestamp to today.
  */
-export function getRelativeCountdown(isoDate: string): string {
+export function getRelativeCountdown(isoDate: string, now: Date = new Date()): string {
   const target = new Date(isoDate);
   if (Number.isNaN(target.getTime())) return 'Upcoming';
+  if (target.getTime() < now.getTime()) return 'Session passed';
 
-  const now = new Date();
-  const diffMs = target.getTime() - now.getTime();
-  if (diffMs < 0) return 'Session passed';
-
-  const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-  if (days === 0) return 'Today';
+  const days = getDaysUntil(isoDate, now);
+  if (days === null || days === 0) return 'Today';
   if (days === 1) return 'Tomorrow';
   return `In ${days} days`;
+}
+
+export function isFutureEvent(event: EventItem, now: Date = new Date()): boolean {
+  const when = new Date(event.date_time);
+  return !Number.isNaN(when.getTime()) && when.getTime() >= now.getTime();
+}
+
+/**
+ * The single "next event" definition used across the dashboard:
+ * next upcoming confirmed session, else the soonest upcoming session,
+ * else null. Past events are never picked.
+ */
+export function pickSpotlightEvent(events: EventItem[], now: Date = new Date()): EventItem | null {
+  const future = [...events]
+    .filter((e) => isFutureEvent(e, now))
+    .sort((a, b) => new Date(a.date_time).getTime() - new Date(b.date_time).getTime());
+  return future.find((e) => e.is_registered) ?? future[0] ?? null;
 }
 
 /**
@@ -50,7 +84,9 @@ export function getRelativeCountdown(isoDate: string): string {
  */
 export function matchEventInterests(event: EventItem, interests: string[]): string[] {
   if (!interests || interests.length === 0) return [];
-  const haystack = [
+  // Pad with spaces and normalize punctuation so matches are word-boundary
+  // based ("ai" must not match "against", "pr" must not match "process").
+  const words = ` ${[
     event.title,
     event.summary,
     event.description,
@@ -58,11 +94,12 @@ export function matchEventInterests(event: EventItem, interests: string[]): stri
     ...event.agenda,
   ]
     .join(' ')
-    .toLowerCase();
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9&+]+/g, ' ')} `;
 
   return interests.filter((interest) => {
     const keywords = INTEREST_KEYWORDS[interest] ?? [interest.toLowerCase()];
-    return keywords.some((word) => haystack.includes(word));
+    return keywords.some((word) => words.includes(` ${word.toLowerCase()} `));
   });
 }
 
@@ -73,13 +110,18 @@ export interface RankedEvent {
 
 /**
  * Returns unregistered upcoming sessions ranked by interest overlap, then date.
+ * Past sessions and the spotlight event (already featured) are excluded.
  */
 export function rankRecommendedEvents(
   events: EventItem[],
   interests: string[],
-  limit = 3
+  limit = 3,
+  excludeId?: string | null,
+  now: Date = new Date()
 ): RankedEvent[] {
-  const unregistered = events.filter((e) => !e.is_registered);
+  const unregistered = events.filter(
+    (e) => !e.is_registered && e.id !== excludeId && isFutureEvent(e, now)
+  );
   return unregistered
     .map((event) => ({
       event,
@@ -117,5 +159,58 @@ export function computeQuarterProgress(events: EventItem[]): QuarterProgressItem
     ...meta,
     total: buckets[meta.id].total,
     confirmed: buckets[meta.id].confirmed,
+  }));
+}
+
+export type JourneyMonthState = 'confirmed' | 'open' | 'past' | 'none';
+
+export interface JourneyMonth {
+  monthIndex: number; // 0 = Jan … 10 = Nov
+  label: string; // Jan, Feb, …
+  state: JourneyMonthState;
+  quarter: QuarterKey;
+  eventId: string | null;
+}
+
+const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+
+/**
+ * Jan–Nov 2027 journey map derived from real events:
+ * confirmed (any confirmed session that month) > open (future, unconfirmed)
+ * > past (session passed unconfirmed) > none (no session published).
+ */
+export function buildJourneyMonths(events: EventItem[], now: Date = new Date()): JourneyMonth[] {
+  return MONTH_LABELS.map((label, monthIndex) => {
+    const quarter = (monthIndex < 3 ? 'Q1' : monthIndex < 6 ? 'Q2' : monthIndex < 9 ? 'Q3' : 'Q4') as QuarterKey;
+    const monthEvents = events.filter((e) => {
+      const d = new Date(e.date_time);
+      return !Number.isNaN(d.getTime()) && d.getUTCMonth() === monthIndex;
+    });
+    if (monthEvents.length === 0) {
+      return { monthIndex, label, state: 'none' as const, quarter, eventId: null };
+    }
+    const confirmed = monthEvents.find((e) => e.is_registered);
+    if (confirmed) return { monthIndex, label, state: 'confirmed' as const, quarter, eventId: confirmed.id };
+    const future = monthEvents.find((e) => isFutureEvent(e, now));
+    if (future) return { monthIndex, label, state: 'open' as const, quarter, eventId: future.id };
+    return { monthIndex, label, state: 'past' as const, quarter, eventId: monthEvents[0].id };
+  });
+}
+
+export interface InterestMatchCount {
+  interest: string;
+  count: number;
+}
+
+/** Per-interest count of upcoming, unregistered sessions that match. */
+export function getInterestMatchCounts(
+  events: EventItem[],
+  interests: string[],
+  now: Date = new Date()
+): InterestMatchCount[] {
+  const open = events.filter((e) => !e.is_registered && isFutureEvent(e, now));
+  return interests.map((interest) => ({
+    interest,
+    count: open.filter((e) => matchEventInterests(e, [interest]).length > 0).length,
   }));
 }
