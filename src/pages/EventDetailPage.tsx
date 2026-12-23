@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Calendar, Check, MapPin, Users } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Calendar, Check, Globe, MapPin, Users } from 'lucide-react';
 import { ConfirmedBadge } from '../components/StatusBadge';
 import { api } from '../lib/api';
-import { formatEventDate, formatShortDate, getEventImage } from '../lib/media';
+import { formatEventDate, formatLiveHost, formatShortDate, getEventImage, getSafeLiveUrl } from '../lib/media';
 import { Link } from '../lib/router';
 import type { EventItem } from '../types';
 
@@ -193,6 +193,32 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
               {error}
             </p>
           )}
+
+          {(() => {
+            const liveUrl = getSafeLiveUrl(event.live_url, event.date_time);
+            if (!liveUrl) return null;
+            return (
+              <div className="border border-[#2C8B8E]/50 bg-[#0D2627]/40 rounded-md p-4 space-y-2.5">
+                <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#6BC2C5]">
+                  <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                  Event live website
+                </p>
+                <p className="font-mono text-[13px] text-[#F4F3EF] truncate">
+                  {formatLiveHost(liveUrl)}
+                </p>
+                <a
+                  href={liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Visit the live event website at ${formatLiveHost(liveUrl)} (opens in new tab)`}
+                  className="tactile-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#2C8B8E]/80 px-4 py-2 text-sm font-medium text-[#6BC2C5] hover:bg-[#0D2627] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C8B8E]"
+                >
+                  <span>Visit live site</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            );
+          })()}
 
           <div className="border-t border-[#2A2926] pt-6 space-y-3">
             {event.is_registered ? (
