@@ -51,6 +51,8 @@ export interface EventItem {
   registered_count: number;
   is_registered: boolean;
   image_key?: EventImageKey;
+  /** Working live website for this event (https only), or null when none is published. */
+  live_url?: string | null;
 }
 
 export interface RegisteredEvent {
