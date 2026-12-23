@@ -15,6 +15,40 @@ export function getEventImage(key?: EventImageKey): string {
   return MEDIA_ASSETS[key] ?? MEDIA_ASSETS.systems;
 }
 
+/**
+ * Returns a normalized live-event URL only when it is a valid https URL and
+ * the event is still in the future. Anything else (http, relative, malformed,
+ * past event) is treated as "no live site" so callers fall back to the
+ * internal detail page.
+ */
+export function getSafeLiveUrl(
+  liveUrl: string | null | undefined,
+  dateTimeISO?: string,
+  now: Date = new Date()
+): string | null {
+  if (!liveUrl) return null;
+  if (dateTimeISO) {
+    const when = new Date(dateTimeISO);
+    if (!Number.isNaN(when.getTime()) && when.getTime() < now.getTime()) return null;
+  }
+  try {
+    const parsed = new URL(liveUrl);
+    if (parsed.protocol !== 'https:' || !parsed.hostname) return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+/** Hostname for display chips, e.g. "ignition.vasudevai.in". */
+export function formatLiveHost(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+}
+
 export function formatEventDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
