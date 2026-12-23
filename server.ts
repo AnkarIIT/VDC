@@ -72,7 +72,14 @@ interface EventRecord {
   agenda: string[];
   capacity: number;
   image_key: 'campus' | 'systems' | 'opensource' | 'flagship';
+  /** Working live website for the featured (next/spotlight) event, else null. */
+  live_url: string | null;
 }
+
+// Live site of the currently featured event (January 2027 session). Move this
+// to another event's seed row when the spotlight event changes.
+const FEATURED_EVENT_LIVE_URL = 'https://ignition.vasudevai.in/';
+const FEATURED_EVENT_SLUG = 'jan-2027-reliable-rust-apis';
 
 interface EventRegistration {
   id: string;
@@ -145,6 +152,7 @@ const SEED_EVENTS: EventRecord[] = [
     ],
     capacity: 300,
     image_key: 'systems',
+    live_url: FEATURED_EVENT_LIVE_URL,
   },
   {
     id: '22222222-2222-4222-8222-222222222202',
@@ -166,6 +174,7 @@ const SEED_EVENTS: EventRecord[] = [
     ],
     capacity: 180,
     image_key: 'campus',
+    live_url: null,
   },
   {
     id: '22222222-2222-4222-8222-222222222203',
@@ -187,6 +196,7 @@ const SEED_EVENTS: EventRecord[] = [
     ],
     capacity: 120,
     image_key: 'opensource',
+    live_url: null,
   },
   {
     id: '22222222-2222-4222-8222-222222222204',
@@ -208,6 +218,7 @@ const SEED_EVENTS: EventRecord[] = [
     ],
     capacity: 250,
     image_key: 'systems',
+    live_url: null,
   },
   {
     id: '22222222-2222-4222-8222-222222222205',
@@ -229,6 +240,7 @@ const SEED_EVENTS: EventRecord[] = [
     ],
     capacity: 220,
     image_key: 'flagship',
+    live_url: null,
   },
 ];
 
@@ -287,6 +299,23 @@ function saveStore(state: StoreState): void {
 }
 
 const store = loadStore();
+
+// Backfill for stores persisted before live_url existed: normalize the field
+// on every event and ensure the featured event carries its live URL.
+(function backfillLiveUrls() {
+  let changed = false;
+  for (const event of store.events) {
+    if (event.live_url === undefined) {
+      event.live_url = event.slug === FEATURED_EVENT_SLUG ? FEATURED_EVENT_LIVE_URL : null;
+      changed = true;
+    }
+    if (event.slug === FEATURED_EVENT_SLUG && !event.live_url) {
+      event.live_url = FEATURED_EVENT_LIVE_URL;
+      changed = true;
+    }
+  }
+  if (changed) saveStore(store);
+})();
 
 // Crypto helpers
 function hashPassword(password: string, saltHex?: string): { hash: string; salt: string } {
