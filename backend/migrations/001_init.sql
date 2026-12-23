@@ -47,6 +47,8 @@ CREATE TABLE IF NOT EXISTS events (
     description TEXT NOT NULL,
     agenda TEXT[] NOT NULL DEFAULT '{}',
     capacity INTEGER NOT NULL CHECK (capacity > 0),
+    -- Working live website for the featured (next/spotlight) event, else NULL.
+    live_url TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -110,7 +112,7 @@ ON CONFLICT (id) DO NOTHING;
 -- ---------------------------------------------------------------------------
 -- Seed: 5 Sample Monthly VDC Events (Jan–Nov 2027)
 -- ---------------------------------------------------------------------------
-INSERT INTO events (id, slug, title, month_label, date_time, mode, location, summary, description, agenda, capacity)
+INSERT INTO events (id, slug, title, month_label, date_time, mode, location, summary, description, agenda, capacity, live_url)
 VALUES
     (
         '22222222-2222-4222-8222-222222222201',
@@ -128,7 +130,8 @@ VALUES
             '11:20 IST — Idempotent writes with PostgreSQL UNIQUE constraints',
             '11:55 IST — Open Q&A and starter repository walkthrough'
         ],
-        300
+        300,
+        'https://ignition.vasudevai.in/'
     ),
     (
         '22222222-2222-4222-8222-222222222202',
@@ -146,7 +149,8 @@ VALUES
             '12:15 IST — Quantization trade-offs for edge and mobile deployment',
             '12:45 IST — Lightning feedback from three community projects'
         ],
-        180
+        180,
+        NULL
     ),
     (
         '22222222-2222-4222-8222-222222222203',
@@ -164,7 +168,8 @@ VALUES
             '15:20 IST — Guided contribution sprint with maintainer pairing',
             '17:00 IST — Pull request showcase and next-month follow-up'
         ],
-        120
+        120,
+        NULL
     ),
     (
         '22222222-2222-4222-8222-222222222204',
@@ -182,7 +187,8 @@ VALUES
             '18:05 IST — Accessibility and WCAG contrast checks on outdoor screens',
             '18:30 IST — Live teardown of member-submitted web apps'
         ],
-        250
+        250,
+        NULL
     ),
     (
         '22222222-2222-4222-8222-222222222205',
@@ -200,6 +206,7 @@ VALUES
             '12:40 IST — Mentor office hours & peer architecture critiques',
             '13:20 IST — Closing notes on Q4 BAFB 2027 application timeline'
         ],
-        220
+        220,
+        NULL
     )
 ON CONFLICT (slug) DO NOTHING;
