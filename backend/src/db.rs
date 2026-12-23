@@ -110,7 +110,8 @@ pub async fn list_events(pool: &PgPool, user_id: Uuid) -> Result<Vec<EventRow>, 
             e.agenda,
             e.capacity,
             COUNT(r.id) AS registered_count,
-            COALESCE(BOOL_OR(r.user_id = $1), FALSE) AS is_registered
+            COALESCE(BOOL_OR(r.user_id = $1), FALSE) AS is_registered,
+            e.live_url
         FROM events e
         LEFT JOIN event_registrations r ON r.event_id = e.id
         GROUP BY e.id
@@ -142,7 +143,8 @@ pub async fn get_event_by_id(
             e.agenda,
             e.capacity,
             COUNT(r.id) AS registered_count,
-            COALESCE(BOOL_OR(r.user_id = $2), FALSE) AS is_registered
+            COALESCE(BOOL_OR(r.user_id = $2), FALSE) AS is_registered,
+            e.live_url
         FROM events e
         LEFT JOIN event_registrations r ON r.event_id = e.id
         WHERE e.id = $1
