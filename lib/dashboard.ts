@@ -1,5 +1,5 @@
-import { getEventQuarter, type QuarterFilter } from '../components/EventsChapterFilter';
-import type { EventItem } from '../types';
+import { getEventQuarter, type QuarterFilter } from '@/components/EventsChapterFilter';
+import type { EventItem } from './types';
 
 type QuarterKey = Exclude<QuarterFilter, 'ALL'>;
 
