@@ -113,6 +113,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfile(null);
   }, []);
 
+  // Mid-session 401s (token expired after boot) clear the session here so
+  // route guards send the member to /login. lib/api.ts dispatches the event.
+  useEffect(() => {
+    const handler = () => {
+      setStoredToken(null);
+      setProfile(null);
+    };
+    window.addEventListener('vdc:unauthorized', handler);
+    return () => window.removeEventListener('vdc:unauthorized', handler);
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
