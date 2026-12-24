@@ -1,11 +1,12 @@
+'use client';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Check, LogOut } from 'lucide-react';
-import { BafbInterestSection } from '../components/BafbInterestSection';
-import { Reveal } from '../components/Motion';
-import { useAuth } from '../context/AuthContext';
-import { api } from '../lib/api';
-import { useRouter } from '../lib/router';
-import { INTEREST_OPTIONS, type BafbInterest } from '../types';
+import { BafbInterestSection } from '@/components/BafbInterestSection';
+import { Reveal } from '@/components/Motion';
+import { useAuth } from '@/context/AuthContext';
+import { api } from '@/lib/api';
+import { useRouter } from '@/lib/router';
+import { INTEREST_OPTIONS, type BafbInterest } from '@/lib/types';
 
 export function ProfilePage() {
   const { profile, setProfileState, logout } = useAuth();
