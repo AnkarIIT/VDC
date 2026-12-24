@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Calendar, Check, Globe, MapPin, Users } from 'lucide-react';
 import { ConfirmedBadge } from '@/components/StatusBadge';
 import { api } from '@/lib/api';
-import { formatEventDate, formatLiveHost, formatShortDate, getEventImage, getSafeLiveUrl } from '@/lib/media';
+import { formatEventDate, formatLiveHost, formatShortDate, getEventImage, getLivePreviewImage, getSafeLiveUrl } from '@/lib/media';
 import { Link } from '@/lib/router';
 import type { EventItem } from '@/lib/types';
 
@@ -204,6 +204,12 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                   <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                   Event live website
                 </p>
+                <img
+                  src={getLivePreviewImage(liveUrl) ?? getEventImage(event.image_key)}
+                  alt={`Preview of ${formatLiveHost(liveUrl)}`}
+                  referrerPolicy="no-referrer"
+                  className="h-28 w-full rounded-sm object-cover"
+                />
                 <p className="font-mono text-[13px] text-[#F4F3EF] truncate">
                   {formatLiveHost(liveUrl)}
                 </p>
