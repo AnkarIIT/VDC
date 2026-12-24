@@ -1,17 +1,18 @@
+'use client';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, Bookmark, Check } from 'lucide-react';
-import { ChapterTimeline } from '../components/ChapterTimeline';
+import { ChapterTimeline } from '@/components/ChapterTimeline';
 import {
   ParallaxMedia,
   Reveal,
   ScrollProgressRail,
   useActiveSection,
   useHeroScrollProgress,
-} from '../components/Motion';
-import { useAuth } from '../context/AuthContext';
-import { api, type PublicPreviewResponse } from '../lib/api';
-import { MEDIA_ASSETS, formatEventDate, getEventImage } from '../lib/media';
-import { Link } from '../lib/router';
+} from '@/components/Motion';
+import { useAuth } from '@/context/AuthContext';
+import { api, type PublicPreviewResponse } from '@/lib/api';
+import { MEDIA_ASSETS, formatEventDate, getEventImage } from '@/lib/media';
+import { Link } from '@/lib/router';
 
 // Mirrors INTEREST_OPTIONS in src/types.ts for seamless continuity into /onboarding.
 const FOCUS_PILLARS = [
