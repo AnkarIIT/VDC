@@ -1,9 +1,10 @@
+'use client';
 import { useState, type FormEvent } from 'react';
 import { Check, LogOut } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { api } from '../lib/api';
-import { useRouter } from '../lib/router';
-import { INTEREST_OPTIONS } from '../types';
+import { useAuth } from '@/context/AuthContext';
+import { api } from '@/lib/api';
+import { useRouter } from '@/lib/router';
+import { INTEREST_OPTIONS } from '@/lib/types';
 
 export function OnboardingPage() {
   const { profile, setProfileState, logout } = useAuth();
