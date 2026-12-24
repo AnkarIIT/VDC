@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { EventCard } from '@/components/EventCard';
+import { FeaturedEventCard } from '@/components/FeaturedEventCard';
 import {
   EventsChapterFilter,
   getEventQuarter,
@@ -8,6 +9,7 @@ import {
 } from '@/components/EventsChapterFilter';
 import { Reveal } from '@/components/Motion';
 import { api } from '@/lib/api';
+import { getSafeLiveUrl } from '@/lib/media';
 import { Link, useRouter } from '@/lib/router';
 import type { EventItem } from '@/lib/types';
 
@@ -79,6 +81,14 @@ export function EventsPage() {
       return true;
     });
   }, [events, modeFilter, quarterFilter]);
+
+  // The featured (live_url) event gets the rich preview card above the grid
+  // instead of appearing as a plain card in it.
+  const featuredEvent =
+    filteredEvents.find((e) => getSafeLiveUrl(e.live_url, e.date_time)) ?? null;
+  const gridEvents = featuredEvent
+    ? filteredEvents.filter((e) => e.id !== featuredEvent.id)
+    : filteredEvents;
 
   const resetFilters = () => {
     setQuarterFilter('ALL');
@@ -196,15 +206,19 @@ export function EventsPage() {
           </div>
         </div>
       ) : (
-        <div
-          key={`${quarterFilter}-${modeFilter}`}
-          className="animate-panel-fade grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10"
-        >
-          {filteredEvents.map((event, idx) => (
-            <Reveal key={event.id} delay={idx * 65} distance="sm">
-              <EventCard event={event} />
-            </Reveal>
-          ))}
+        <div key={`${quarterFilter}-${modeFilter}`} className="animate-panel-fade">
+          {featuredEvent && (
+            <div className="mb-10">
+              <FeaturedEventCard event={featuredEvent} />
+            </div>
+          )}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
+            {gridEvents.map((event, idx) => (
+              <Reveal key={event.id} delay={idx * 65} distance="sm">
+                <EventCard event={event} />
+              </Reveal>
+            ))}
+          </div>
         </div>
       )}
 
