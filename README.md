@@ -145,6 +145,27 @@ Unknown `/api/*` paths return a clean JSON `404`.
 
 ---
 
+## Member Dashboard
+
+The member dashboard (`components/pages/DashboardPage.tsx`) is an action-oriented overview, not a vanity-metrics page. Every number and chart is derived from the member's real profile, registrations, and the 2027 event catalog — no placeholder analytics.
+
+**Shell (`components/AppShell.tsx`):**
+- On large screens (`lg` and up) member pages use a left sidebar rail: VDC wordmark, member chip (initial avatar, name, institution), grouped nav (Overview / Events / My Events / Profile) with right-aligned counts fetched from `GET /api/events` (open upcoming sessions, confirmed sessions), and Sign out. Fetch failure simply hides the counts.
+- Below `lg`, the compact top bar + mobile bottom tab bar are unchanged.
+
+**Overview sections, top to bottom:**
+1. **KPI cards** — confirmed sessions (`x / total`, one tick per event via `components/ProgressTicks.tsx`), 2027 journey % (per-quarter ticks), next-session countdown (IST calendar days), and open sessions matched to the member's interests.
+2. **2027 Journey Map** — Jan–Nov month grid colored by real state (confirmed / open / past / no session published); selecting a month opens `/events?quarter=…` for that quarter.
+3. **Next session card** — the spotlight event (`pickSpotlightEvent` in `lib/dashboard.ts`: next upcoming *confirmed* session, else the soonest upcoming session, else none — past events are never picked), with countdown, date/location, and matched-session suggestions.
+4. **Sessions by quarter** bars (confirmed vs total per quarter) and **interest-match bars** (upcoming open sessions per saved interest).
+5. **Quick actions** (Browse Events / My Events / Update Interests / Express BAFB Interest), **Announcements**, and the strictly separate **BAFB 2027 early-interest** section at the bottom.
+
+Loading is per-section (`Promise.allSettled`): if one request fails, the rest of the dashboard still renders and an inline **Retry** is offered. Charts are hand-rolled CSS (`ProgressTicks`, CSS bars) — no chart dependency.
+
+**Featured event live website:** events carry an optional `live_url` (https only). The featured (next/spotlight) event — currently the January 2027 session, seeded in `lib/server/seed.ts` and `db/migrations/002_event_live_url.sql` — points to `https://ignition.vasudevai.in/`. `getSafeLiveUrl()` (`lib/media.ts`) only accepts a valid https URL on a future event, so the link disappears automatically once the event passes. Where present — dashboard next-session card, event-card image/title on the Events page, and the event detail sidebar — it opens in a new tab (`rel="noopener noreferrer"`) with the hostname shown as a chip; a separate internal **Details** action always keeps the in-platform detail/registration page reachable. Events without `live_url` behave exactly as before. To feature a different event, set `live_url` on that event's row/seed entry and clear it on the old one.
+
+---
+
 ## Architecture & Key Decisions
 
 ### One service, one language
@@ -192,6 +213,7 @@ Shared editorial palette (`app/globals.css`): alabaster ground `#0F0F0E` canvas,
 ## Out of Scope (intentionally, for this prototype)
 
 - **Admin CMS / analytics** — events are seeded via SQL migration; role-gated organizer publishing is a future phase.
+- **Maintainer analytics, discussions, bounties, GitHub sync** — the member dashboard uses only real member/event data today; community-health metrics (DAU/WAU, response times, moderation queues) need an activity-ingestion backend and RBAC first, so they are deliberately not faked in the UI.
 - **Transactional email & `.ics` invites** — planned via Postmark/Resend on confirmed registration.
 - **Waitlists & capacity locks** — capacity is metadata today; row-locking + `waitlist` status comes later.
 - **QR check-in, attendance, certificates, payments, team formation** — deferred until member growth stabilizes.
