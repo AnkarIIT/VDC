@@ -1,11 +1,12 @@
+'use client';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Calendar } from 'lucide-react';
-import { Reveal } from '../components/Motion';
-import { ConfirmedBadge } from '../components/StatusBadge';
-import { api } from '../lib/api';
-import { formatEventDate, formatShortDate, getEventImage } from '../lib/media';
-import { Link } from '../lib/router';
-import type { RegisteredEvent } from '../types';
+import { Reveal } from '@/components/Motion';
+import { ConfirmedBadge } from '@/components/StatusBadge';
+import { api } from '@/lib/api';
+import { formatEventDate, formatShortDate, getEventImage } from '@/lib/media';
+import { Link } from '@/lib/router';
+import type { RegisteredEvent } from '@/lib/types';
 
 export function MyEventsPage() {
   const [registrations, setRegistrations] = useState<RegisteredEvent[]>([]);
