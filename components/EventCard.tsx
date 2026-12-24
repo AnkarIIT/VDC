@@ -1,7 +1,8 @@
+'use client';
 import { ArrowUpRight, Globe } from 'lucide-react';
-import { formatEventDate, formatLiveHost, getEventImage, getSafeLiveUrl } from '../lib/media';
-import { Link } from '../lib/router';
-import type { EventItem } from '../types';
+import { formatEventDate, formatLiveHost, getEventImage, getSafeLiveUrl } from '@/lib/media';
+import { Link } from '@/lib/router';
+import type { EventItem } from '@/lib/types';
 import { ConfirmedBadge } from './StatusBadge';
 
 /**
