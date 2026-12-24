@@ -69,6 +69,17 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     } catch {
       // Response body was not JSON.
     }
+    // Expired/invalid session mid-flight: clear the stored token and notify
+    // AuthProvider so route guards redirect to /login instead of looping
+    // on Retry buttons. (Unauthenticated calls like login have no token.)
+    if (response.status === 401 && token) {
+      setStoredToken(null);
+      try {
+        window.dispatchEvent(new Event('vdc:unauthorized'));
+      } catch {
+        // Non-browser context — nothing to notify.
+      }
+    }
     throw new ApiError(message, response.status, code);
   }
 
