@@ -1,8 +1,9 @@
+'use client';
 import { useState, type FormEvent } from 'react';
 import { ArrowUpRight, Bookmark } from 'lucide-react';
-import { api } from '../lib/api';
-import { MEDIA_ASSETS, formatShortDate } from '../lib/media';
-import { BAFB_TRACKS, type BafbInterest, type BafbTrack } from '../types';
+import { api } from '@/lib/api';
+import { MEDIA_ASSETS, formatShortDate } from '@/lib/media';
+import { BAFB_TRACKS, type BafbInterest, type BafbTrack } from '@/lib/types';
 import { EarlyInterestBadge } from './StatusBadge';
 
 const BAFB_STAGES = [
