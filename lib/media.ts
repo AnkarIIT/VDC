@@ -40,6 +40,26 @@ export function getSafeLiveUrl(
   }
 }
 
+/**
+ * Poster image for the live-site preview frame, keyed by hostname. Uses the
+ * featured site's own og:image so the card shows the real website artwork;
+ * unknown hosts return null and callers fall back to the event image. The
+ * live iframe (when it loads) fades in over this poster.
+ */
+const LIVE_PREVIEW_IMAGES: Record<string, string> = {
+  'ignition.vasudevai.in':
+    'https://ignition.vasudevai.in/assets/ignition_hero_orbital_1797920902385-DsGWhZEh.jpg',
+};
+
+export function getLivePreviewImage(liveUrl: string | null | undefined): string | null {
+  if (!liveUrl) return null;
+  try {
+    return LIVE_PREVIEW_IMAGES[new URL(liveUrl).hostname] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Hostname for display chips, e.g. "ignition.vasudevai.in". */
 export function formatLiveHost(url: string): string {
   try {
