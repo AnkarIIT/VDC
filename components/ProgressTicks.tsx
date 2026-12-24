@@ -1,3 +1,4 @@
+'use client';
 export type TickState = 'done' | 'open' | 'past' | 'none';
 
 /**
