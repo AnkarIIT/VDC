@@ -1,3 +1,4 @@
+'use client';
 import { Bookmark, Check } from 'lucide-react';
 
 /**
