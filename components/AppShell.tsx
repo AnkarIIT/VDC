@@ -1,9 +1,10 @@
+'use client';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Calendar, CheckCircle2, Home, LogOut, User } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { api } from '../lib/api';
-import { isFutureEvent } from '../lib/dashboard';
-import { Link, useRouter } from '../lib/router';
+import { useAuth } from '@/context/AuthContext';
+import { api } from '@/lib/api';
+import { isFutureEvent } from '@/lib/dashboard';
+import { Link, useRouter } from '@/lib/router';
 
 interface NavItem {
   label: string;
