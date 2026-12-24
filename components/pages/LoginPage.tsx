@@ -1,9 +1,10 @@
+'use client';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { getRememberedName, useAuth } from '../context/AuthContext';
-import { LOGIN_HERO_IMAGE, REGISTER_HERO_IMAGE } from '../lib/media';
-import { Link, useRouter } from '../lib/router';
-import { DEMO_PREVIEW_ACCOUNT } from '../types';
+import { getRememberedName, useAuth } from '@/context/AuthContext';
+import { LOGIN_HERO_IMAGE, REGISTER_HERO_IMAGE } from '@/lib/media';
+import { Link, useRouter } from '@/lib/router';
+import { DEMO_PREVIEW_ACCOUNT } from '@/lib/types';
 
 function extractDisplayName(rawEmail: string): string {
   const trimmed = rawEmail.trim();
