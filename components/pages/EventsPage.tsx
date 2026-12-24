@@ -1,14 +1,15 @@
+'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { EventCard } from '../components/EventCard';
+import { EventCard } from '@/components/EventCard';
 import {
   EventsChapterFilter,
   getEventQuarter,
   type QuarterFilter,
-} from '../components/EventsChapterFilter';
-import { Reveal } from '../components/Motion';
-import { api } from '../lib/api';
-import { Link, useRouter } from '../lib/router';
-import type { EventItem } from '../types';
+} from '@/components/EventsChapterFilter';
+import { Reveal } from '@/components/Motion';
+import { api } from '@/lib/api';
+import { Link, useRouter } from '@/lib/router';
+import type { EventItem } from '@/lib/types';
 
 type ModeFilter = 'All' | 'Online' | 'In-Person' | 'Hybrid';
 const MODE_FILTERS: ModeFilter[] = ['All', 'Online', 'In-Person', 'Hybrid'];
