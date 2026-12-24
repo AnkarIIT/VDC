@@ -1,10 +1,11 @@
+'use client';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Calendar, Check, Globe, MapPin, Users } from 'lucide-react';
-import { ConfirmedBadge } from '../components/StatusBadge';
-import { api } from '../lib/api';
-import { formatEventDate, formatLiveHost, formatShortDate, getEventImage, getSafeLiveUrl } from '../lib/media';
-import { Link } from '../lib/router';
-import type { EventItem } from '../types';
+import { ConfirmedBadge } from '@/components/StatusBadge';
+import { api } from '@/lib/api';
+import { formatEventDate, formatLiveHost, formatShortDate, getEventImage, getSafeLiveUrl } from '@/lib/media';
+import { Link } from '@/lib/router';
+import type { EventItem } from '@/lib/types';
 
 export function EventDetailPage({ eventId }: { eventId: string }) {
   const [event, setEvent] = useState<EventItem | null>(null);
