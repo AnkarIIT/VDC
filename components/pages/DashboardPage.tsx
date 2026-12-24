@@ -1,11 +1,12 @@
+'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Bookmark, Calendar, Globe, MapPin, RefreshCw } from 'lucide-react';
-import { BafbInterestSection } from '../components/BafbInterestSection';
-import { Reveal } from '../components/Motion';
-import { ProgressTicks, type TickState } from '../components/ProgressTicks';
-import { ConfirmedBadge } from '../components/StatusBadge';
-import { useAuth } from '../context/AuthContext';
-import { api } from '../lib/api';
+import { BafbInterestSection } from '@/components/BafbInterestSection';
+import { Reveal } from '@/components/Motion';
+import { ProgressTicks, type TickState } from '@/components/ProgressTicks';
+import { ConfirmedBadge } from '@/components/StatusBadge';
+import { useAuth } from '@/context/AuthContext';
+import { api } from '@/lib/api';
 import {
   buildJourneyMonths,
   computeQuarterProgress,
@@ -16,10 +17,10 @@ import {
   matchEventInterests,
   pickSpotlightEvent,
   rankRecommendedEvents,
-} from '../lib/dashboard';
-import { formatEventDate, formatLiveHost, formatShortDate, getEventImage, getSafeLiveUrl } from '../lib/media';
-import { Link } from '../lib/router';
-import type { Announcement, BafbInterest, EventItem } from '../types';
+} from '@/lib/dashboard';
+import { formatEventDate, formatLiveHost, formatShortDate, getEventImage, getSafeLiveUrl } from '@/lib/media';
+import { Link } from '@/lib/router';
+import type { Announcement, BafbInterest, EventItem } from '@/lib/types';
 
 const CARD = 'rounded-lg border border-[#2A2926] bg-[#141412]';
 
