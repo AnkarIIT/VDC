@@ -1,6 +1,7 @@
+'use client';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { ApiError, api, getStoredToken, setStoredToken } from '../lib/api';
-import type { Profile } from '../types';
+import { ApiError, api, getStoredToken, setStoredToken } from '@/lib/api';
+import type { Profile } from '@/lib/types';
 
 const GREETING_STORE_KEY = 'vdc_member_greetings';
 
